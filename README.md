@@ -10,7 +10,7 @@
 
 ## แก้ข้อมูล
 - เว็บ: https://paxbuked.github.io/Halcyon-Chronicle-Atlas/ (push ขึ้น main = ขึ้นเว็บเอง) แก้ไฟล์แล้วเพิ่มเลข `?v=` ใน `index.html`
-- ชื่อหรือคำอธิบายเปลี่ยนใน Notion: แก้ `tools/places1.tsv`, `tools/places2.tsv` หรือ `tools/regions.tsv` แล้วรัน `python3 build_data.py` ในโฟลเดอร์ `tools`
+- สถานที่อัปเดตจาก Notion เอง ข้อมูลดินแดนยังไม่สด: แก้ `tools/regions.tsv` แล้วรัน `python3 build_data.py` ในโฟลเดอร์ `tools` (`places1.tsv`, `places2.tsv` คือสำเนาสำรองตอนดึงข้อมูลสดไม่ได้)
 - `tools/*.json` คือพิกัดที่ดึงจากไฟล์ .map ของ Azgaar (โลก 12-11-20-24, ภูมิภาค 12-16-17-19)
 - `tools/render.py` ถ่ายภาพพื้นหลังใหม่ ต้องรัน Azgaar's Fantasy Map Generator ในเครื่องก่อน
 
