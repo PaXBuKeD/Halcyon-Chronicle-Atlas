@@ -183,20 +183,47 @@ function list() {
   $('body').innerHTML = html; $('body').scrollTop = 0;
 }
 
-/* ---------- วัดระยะ ---------- */
-let measuring = false, from = null, mark2 = L.layerGroup().addTo(map);
-function hint(h) { $('hint').innerHTML = h; $('hint').hidden = !h; }
-function startMeasure() { measuring = true; from = null; mark2.clearLayers(); $('t-measure').setAttribute('aria-pressed', true); hint('กดจุดเริ่มต้นบนแผนที่ หรือกดหมุด'); }
-function stopMeasure() { measuring = false; from = null; mark2.clearLayers(); $('t-measure').setAttribute('aria-pressed', false); hint(''); }
+/* ---------- วัดระยะ: วางจุดต่อกันได้เรื่อย ๆ ลากจุดเพื่อปรับ ลากวงเล็กกลางเส้นเพื่อเพิ่มจุดเลี้ยว ---------- */
+let measuring = false, pts = [], line = null, mark2 = L.layerGroup().addTo(map);
+function hint(h, acts) { $('hint-t').innerHTML = h; $('hint-a').hidden = !acts; $('hint').hidden = !h; }
+function startMeasure() { measuring = true; pts = []; map.doubleClickZoom.disable(); $('t-measure').setAttribute('aria-pressed', true); path(); }
+function stopMeasure() { measuring = false; pts = []; map.doubleClickZoom.enable(); mark2.clearLayers(); $('t-measure').setAttribute('aria-pressed', false); hint(''); }
 function point(at, n) {
-  if (!from) { mark2.clearLayers(); from = { at, n }; dot(at); hint(`${n ? `เริ่มจาก ${esc(n)} ` : ''}กดจุดปลายทาง`); return; }
-  dot(at); L.polyline([from.at, at], { color: '#b8481a', weight: 4, dashArray: '2 8', interactive: false }).addTo(mark2);
-  const mi = Math.hypot(at.lng - from.at.lng, at.lat - from.at.lat) * MAPS[cur].mi, d = v => v < 1 ? 'ไม่ถึง 1 วัน' : `ราว ${Math.round(v).toLocaleString('th-TH')} วัน`;
-  const novia = cur === 'reach' || [from.at, at].every(a => a.lng > 530 && a.lng < 920 && -a.lat > 600 && -a.lat < 790);
-  hint(`<b>${mi < 10 ? mi.toFixed(1) : Math.round(mi).toLocaleString('th-TH')} ไมล์</b>${from.n && n ? `${esc(from.n)} ถึง ${esc(n)}<br>` : ''}เดินเท้า ${d(mi / 24)} (24 ไมล์ต่อวัน)${novia ? `<br>รถไฟ ${d(mi / 270)} ถ้ามีรางผ่าน` : ''}<br><small>วัดเป็นเส้นตรง กดจุดใหม่เพื่อวัดอีกครั้ง</small>`);
-  from = null;
+  const last = pts[pts.length - 1];
+  if (last && map.latLngToContainerPoint(last.at).distanceTo(map.latLngToContainerPoint(at)) < 4) return; // กดซ้ำที่เดิม
+  pts.push({ at, n }); path();
 }
-const dot = at => L.circleMarker(at, { radius: 6, color: '#1d2b2e', weight: 2, fillColor: '#e2701d', fillOpacity: 1, interactive: false }).addTo(mark2);
+const far = (a, b) => Math.hypot(a.lng - b.lng, a.lat - b.lat) * MAPS[cur].mi;
+const sum = a => a.slice(1).reduce((t, p, i) => t + far(a[i].at, p.at), 0);
+const miles = v => v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString('th-TH');
+const days = v => v < 1 ? 'ไม่ถึง 1 วัน' : `ราว ${Math.round(v).toLocaleString('th-TH')} วัน`;
+function tell() {
+  const a = pts[0], z = pts[pts.length - 1];
+  if (!a) return hint('กดจุดเริ่มต้นบนแผนที่ หรือกดหมุด');
+  if (pts.length < 2) return hint(`${a.n ? `เริ่มจาก ${esc(a.n)} ` : ''}กดจุดถัดไป`, true);
+  const mi = sum(pts), novia = cur === 'reach' || pts.every(({ at }) => at.lng > 530 && at.lng < 920 && -at.lat > 600 && -at.lat < 790);
+  // 270 ไมล์ต่อวันของรถไฟคิดจากเส้นตรงระหว่างเมืองและรวมทางอ้อมของรางแล้ว จึงไม่นับจุดเลี้ยวที่ไม่ใช่หมุด
+  const rail = sum(pts.filter((p, i) => p.n || !i || i === pts.length - 1));
+  hint(`<b>${miles(mi)} ไมล์</b>${a.n && z.n ? `${esc(a.n)} ถึง ${esc(z.n)}<br>` : ''}${pts.length > 2 ? `${pts.length - 1} ช่วง ช่วงล่าสุด ${miles(far(pts[pts.length - 2].at, z.at))} ไมล์<br>` : ''}เดินเท้า ${days(mi / 24)} (24 ไมล์ต่อวัน)${novia && rail > .1 ? `<br>รถไฟ ${days(rail / 270)} ถ้ามีรางผ่าน` : ''}<br><small>กดเพิ่มจุดเพื่อเลี้ยวหรือไปต่อ ลากจุดเพื่อปรับเส้น</small>`, true);
+}
+function path() {
+  mark2.clearLayers(); tell();
+  line = L.polyline(pts.map(p => p.at), { color: '#b8481a', weight: 4, dashArray: '2 8', interactive: false }).addTo(mark2);
+  const px = pts.map(p => map.latLngToContainerPoint(p.at));
+  for (let i = 1; i < pts.length; i++) if (px[i].distanceTo(px[i - 1]) > 70) grip(L.latLngBounds([pts[i - 1].at, pts[i].at]).getCenter(), i, true);
+  pts.forEach((p, i) => grip(p.at, i));
+}
+function grip(at, i, mid) {
+  const k = L.marker(at, { draggable: true, keyboard: false, zIndexOffset: mid ? 20000 : 21000, icon: L.divIcon({ className: mid ? 'grip mid' : 'grip', iconSize: [0, 0] }) }).addTo(mark2);
+  k.on('dragstart', () => { if (mid) pts.splice(i, 0, { at }); else pts[i].n = ''; });
+  k.on('drag', () => { pts[i].at = k.getLatLng(); line.setLatLngs(pts.map(p => p.at)); tell(); });
+  k.on('dragend', path);
+  k.on('click', () => { if (!mid) point(at, pts[i].n); });
+}
+function undo() { pts.pop(); path(); }
+$('m-undo').addEventListener('click', undo);
+$('m-clear').addEventListener('click', () => { pts = []; path(); });
+map.on('zoomend', () => { if (measuring) path(); });
 map.on('click', e => { if (measuring) point(e.latlng); else if (!wide()) $('side').classList.remove('open'); });
 
 /* ---------- ปุ่มและลิงก์ ---------- */
@@ -219,7 +246,7 @@ $('body').addEventListener('click', async e => {
   else if ('from' in d) { const p = on; startMeasure(); point(ll(...p[MAPS[cur].key]), p.n); if (!wide()) $('side').classList.remove('open'); }
   else if (d.copy) { try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#' + d.copy); b.textContent = 'คัดลอกแล้ว'; } catch { b.textContent = 'คัดลอกไม่ได้'; } }
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') measuring ? stopMeasure() : on && document.querySelector('[data-back]')?.click(); if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') measuring ? stopMeasure() : on && document.querySelector('[data-back]')?.click(); if (e.key === 'Backspace' && measuring && pts.length && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function route() {
   const h = location.hash.slice(1), p = bySlug.get(h);

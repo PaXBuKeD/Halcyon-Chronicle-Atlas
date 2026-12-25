@@ -49,6 +49,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 #tools [aria-pressed=true]{background:var(--brass);color:#22180a;border-color:var(--brass)}
 #hint{position:absolute;z-index:900;right:12px;top:66px;max-width:min(330px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--brass);border-radius:8px;padding:10px 14px}
 #hint b{font-size:1.25rem;display:block}
+#hint-a{display:flex;gap:8px;margin-top:8px}
+#hint-a button{min-height:40px;padding:5px 12px;font-size:.9rem}
+.grip{width:0!important;height:0!important;margin:0!important;background:none;border:0;cursor:grab}
+.grip::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px}
+.grip::after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#e2701d;border:2px solid var(--map)}
+.grip.mid::after{left:-5px;top:-5px;width:10px;height:10px;background:var(--halo);border-color:#b8481a}
 #scale{position:absolute;z-index:800;right:14px;bottom:18px;color:var(--map);font-weight:600;font-size:.85rem;text-align:center;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo)}
 #scale i{display:block;height:7px;border:2px solid var(--map);border-top:0;margin-bottom:1px}
 
