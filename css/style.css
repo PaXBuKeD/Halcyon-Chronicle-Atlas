@@ -91,3 +91,18 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
   #scale{bottom:auto;top:66px;right:14px}#hint{top:104px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* DM: โน้ตลับและฟอร์มเพิ่มสถานที่ */
+.pic{width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-top:10px;display:block}
+.dmrow{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem}
+.dm{margin-top:22px;padding:2px 14px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#body .dm h3{margin-top:10px}.say:empty{display:none}.say{margin-top:12px;color:var(--brass)}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}.log{margin-top:12px;color:var(--mut);font-size:.85rem}.bad{color:#ffb4a2}
+#side.editing #q,#side.editing .kinds{display:none!important}
+#f{display:grid;gap:12px}#f label{display:grid;gap:4px;font-weight:600;font-size:.95rem}#f small{margin-top:-8px;line-height:1.45}
+#f input,#f select,#f textarea{font:inherit;font-weight:400;color:var(--ink);background:#0c1a21;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
+#f textarea{resize:vertical;line-height:1.55}#f [readonly],#f :disabled{opacity:.7}
+.pos{padding:10px 12px;background:var(--panel);border-radius:6px}.pos .act{margin-top:8px}.pos button{min-height:40px;padding:5px 12px;font-size:.9rem}
+.err{color:#ffb4a2}.err:empty{display:none}#f .act{margin-top:0}#f .pos .act{margin-top:8px}
+.grip.here::after{left:-9px;top:-9px;width:18px;height:18px;border-width:3px;box-shadow:0 0 0 4px #e2701d55}
+@media(max-width:760px){#side.editing{max-height:56dvh}}
