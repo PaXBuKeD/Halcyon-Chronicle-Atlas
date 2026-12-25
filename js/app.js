@@ -149,7 +149,7 @@ function show(p) {
 function fly(at, z) { // เลื่อนให้หมุดอยู่กลางส่วนที่แผงไม่บัง
   const dx = wide() ? -190 : 0, dy = wide() ? 0 : $('side').offsetHeight / 2;
   const to = map.unproject(map.project(at, z).add([dx, dy]), z);
-  calm ? map.setView(to, z, { animate: false }) : map.flyTo(to, z, { duration: .7 });
+  calm || document.hidden ? map.setView(to, z, { animate: false }) : map.flyTo(to, z, { duration: .7 });
 }
 function region(k) {
   const r = R[k], ps = P.filter(p => p.r === k); $('side').classList.add('open'); mark(null);
