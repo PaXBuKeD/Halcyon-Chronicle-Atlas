@@ -1,0 +1,87 @@
+/* สีและตัวอักษรชุดเดียวกับ Halcyon Desk และ Halcyon Bastion */
+:root{--bg:#10212a;--panel:#172e39;--up:#1f3a47;--line:#2f4f5d;--ink:#eaf1ee;--mut:#9fb7bc;--brass:#e0a94a;--sky:#7ad3e6;--sea:#a5cdd3;--map:#1d2b2e;--halo:#f6f0dc;--side:372px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;overflow:hidden}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+h1,h2{font-family:Chonburi,'IBM Plex Sans Thai',serif;font-weight:400;line-height:1.3;overflow-wrap:anywhere}
+a{color:var(--sky)}small{color:var(--mut);font-size:.875rem}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{border-color:var(--brass)}
+.btn.main{background:var(--brass);border-color:var(--brass);color:#22180a}
+[hidden]{display:none!important}
+
+#map{position:absolute;inset:0;background:var(--sea);font:inherit;outline-offset:-4px}
+#side{position:absolute;z-index:1000;inset:12px auto 12px 12px;width:var(--side);background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #0b1a2166}
+#side header{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+h1{font-size:1.5rem}h1 b{color:var(--brass);font-weight:400}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;border-radius:0;background:none;color:var(--mut);padding:6px 10px;justify-content:center;font-size:.95rem}
+.seg [aria-pressed=true]{background:var(--brass);color:#22180a}
+#q{font:inherit;color:var(--ink);background:#0c1a21;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
+#q::placeholder{color:#8aa3a9}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kinds button{min-height:36px;padding:3px 10px 3px 7px;gap:5px;font-size:.88rem;font-weight:500;background:none;color:var(--mut)}
+.kinds [aria-pressed=true]{color:var(--ink);background:var(--up)}
+.kinds [aria-pressed=false] svg{opacity:.35}
+.kinds svg,#body svg{width:18px;height:18px;flex:none}
+#body{overflow:auto;flex:1;padding:14px 16px 22px;overscroll-behavior:contain}
+#body h2{font-size:1.45rem}
+#body h3{font-size:.95rem;color:var(--brass);font-weight:600;margin:20px 0 4px}
+.back{background:none;border:0;padding:0 0 4px;color:var(--sky);min-height:36px;font-weight:500}
+.th{color:var(--mut)}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--mut);margin:6px 0 12px;font-size:.95rem}
+.link{background:none;border:0;padding:0;min-height:0;color:var(--sky);font-weight:500;text-align:left;display:inline}
+.link:hover{text-decoration:underline}
+.txt{max-width:62ch}
+.rumor{margin-top:12px;padding:10px 12px;background:var(--panel);border-radius:6px}.rumor b{color:var(--brass);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.act>*{font-size:.93rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:.95rem}dt{color:var(--mut)}
+.rows button{width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:9px;padding:7px 2px;text-align:left;font-weight:500}
+.rows button:hover{background:var(--panel)}
+.rows span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}.rows small{display:block;font-weight:400}
+.none{color:var(--mut);margin-top:10px}
+
+#tools{position:absolute;z-index:900;right:12px;top:12px;display:flex;gap:8px}
+#tools button{background:var(--bg);box-shadow:0 3px 12px #0b1a2144}
+#tools [aria-pressed=true]{background:var(--brass);color:#22180a;border-color:var(--brass)}
+#hint{position:absolute;z-index:900;right:12px;top:66px;max-width:min(330px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--brass);border-radius:8px;padding:10px 14px}
+#hint b{font-size:1.25rem;display:block}
+#scale{position:absolute;z-index:800;right:14px;bottom:18px;color:var(--map);font-weight:600;font-size:.85rem;text-align:center;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo)}
+#scale i{display:block;height:7px;border:2px solid var(--map);border-top:0;margin-bottom:1px}
+
+/* หมุดและชื่อบนแผนที่ */
+.pin{display:block!important;width:0!important;height:0!important;margin:0!important;background:none;border:0}
+.pin svg{position:absolute;left:-10px;top:-10px;width:20px;height:20px;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}
+.pin.C svg{left:-13px;top:-13px;width:26px;height:26px}.pin.T svg{left:-8px;top:-8px;width:16px;height:16px}
+.pin::before{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px}
+.pin span{position:absolute;top:0;left:12px;transform:translateY(-50%);white-space:nowrap;color:var(--map);font-weight:600;font-size:13.5px;line-height:1;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo)}
+.pin.C span{font-size:16px;font-weight:700;left:16px}.pin.M span{font-size:14.5px;font-weight:700}
+.pin.S span{font-weight:500;font-style:italic}.pin.R span{color:#6d2c1b}
+.pin.quiet span{visibility:hidden}.pin:hover span,.pin:focus span,.pin.on span{visibility:visible}
+.pin:hover,.pin.on{z-index:9999!important}
+.pin.on svg{filter:drop-shadow(0 0 0 #e2701d) drop-shadow(0 0 5px #e2701d) drop-shadow(0 0 3px #e2701d)}
+.pin.on span{background:var(--bg);color:var(--ink);text-shadow:none;padding:5px 8px;border-radius:4px;margin-left:4px}
+.name{width:0!important;height:0!important;display:flex!important;align-items:center;justify-content:center;pointer-events:none;background:none;border:0;white-space:nowrap;color:var(--map);text-align:center;line-height:1.1}
+.name b{font-weight:400;font-family:Chonburi,serif;text-shadow:0 0 3px var(--halo),0 0 5px var(--halo),0 0 8px var(--halo)}
+.name.land b{font-size:27px}.name.state b{font-size:19px;color:#5b2a17}.name.prov b{font-size:15.5px;color:#5b2a17}
+.name.geo b{font:italic 500 14px 'IBM Plex Sans Thai',sans-serif;color:#33524a}.name.sea b{font:italic 500 18px 'IBM Plex Sans Thai',sans-serif;color:#2c6472;text-shadow:none}
+.name.quiet{visibility:hidden}
+.box b{font:600 13px 'IBM Plex Sans Thai',sans-serif;color:#7d2f10;text-shadow:0 0 3px var(--halo),0 0 4px var(--halo)}
+.leaflet-container a{color:inherit}.leaflet-control-attribution{display:none}
+.leaflet-bar{border:0!important;margin:0 12px 58px 0!important;box-shadow:0 3px 12px #0b1a2144!important}
+.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+
+@media(max-width:760px){
+  #side{inset:auto 0 0 0;width:auto;border-radius:12px 12px 0 0;max-height:62dvh;border-width:1px 0 0}
+  #side header{padding:10px 14px}
+  h1{display:none}
+  .kinds{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px}.kinds button{flex:none}
+  #body{padding:12px 14px 20px}
+  #side:not(.open) #body,#side:not(.open) .kinds{display:none}
+  .leaflet-control-zoom{display:none}
+  #scale{bottom:auto;top:66px;right:14px}#hint{top:104px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halcyon Atlas</title>
+<meta name="description" content="แผนที่โลก Telluria และ The Thundermere Reach ของ The Halcyon Chronicles">
+<meta property="og:title" content="Halcyon Atlas">
+<meta property="og:description" content="แผนที่โลก Telluria และ The Thundermere Reach ของ The Halcyon Chronicles">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2310212a'/><path d='M16 5l3.4 7.6L27 16l-7.6 3.4L16 27l-3.4-7.6L5 16l7.6-3.4z' fill='%23e0a94a'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="map" aria-label="แผนที่"></div>
+<aside id="side" aria-label="ค้นหาและข้อมูลสถานที่">
+  <header>
+    <h1>Halcyon <b>Atlas</b></h1>
+    <div class="seg" role="group" aria-label="เลือกแผนที่">
+      <button id="m-world" data-map="world">Telluria</button>
+      <button id="m-reach" data-map="reach">The Thundermere Reach</button>
+    </div>
+    <input id="q" type="search" placeholder="ค้นหาเมือง สถานที่ หรือดินแดน" aria-label="ค้นหา" autocomplete="off">
+    <div id="kinds" class="kinds" role="group" aria-label="กรองประเภท"></div>
+  </header>
+  <div id="body"></div>
+</aside>
+<div id="tools">
+  <button id="t-measure" aria-pressed="false">วัดระยะ</button>
+  <button id="t-home">ดูทั้งแผนที่</button>
+</div>
+<div id="hint" role="status" aria-live="polite" hidden></div>
+<div id="scale" aria-hidden="true"><i></i><span></span></div>
+<noscript>เว็บนี้ต้องเปิด JavaScript</noscript>
+<script src="vendor/leaflet.js"></script>
+<script src="data/places.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
