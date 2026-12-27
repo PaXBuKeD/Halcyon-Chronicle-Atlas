@@ -1,5 +1,5 @@
-/* สีและตัวอักษรชุดเดียวกับ Halcyon Desk และ Halcyon Bastion */
-:root{--bg:#10212a;--panel:#172e39;--up:#1f3a47;--line:#2f4f5d;--ink:#eaf1ee;--mut:#9fb7bc;--brass:#e0a94a;--sky:#7ad3e6;--sea:#a5cdd3;--map:#1d2b2e;--halo:#f6f0dc;--side:372px;color-scheme:dark}
+/* สีชุดเดียวกับเว็บ DM, Character Builder, Halcyon Desk และ Halcyon Bastion */
+:root{--bg:#15100c;--panel:#211913;--up:#33261b;--line:#4d3c2d;--ink:#f3e9d9;--mut:#bfae94;--brass:#e8893a;--sky:#f2c94c;--sea:#a5cdd3;--map:#1d2b2e;--halo:#f6f0dc;--side:372px;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;overflow:hidden}
@@ -13,14 +13,14 @@ button:hover,.btn:hover{border-color:var(--brass)}
 [hidden]{display:none!important}
 
 #map{position:absolute;inset:0;background:var(--sea);font:inherit;outline-offset:-4px}
-#side{position:absolute;z-index:1000;inset:12px auto 12px 12px;width:var(--side);background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #0b1a2166}
+#side{position:absolute;z-index:1000;inset:12px auto 12px 12px;width:var(--side);background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #0a060466}
 #side header{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 h1{font-size:1.5rem}h1 b{color:var(--brass);font-weight:400}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1 1 auto;border:0;border-radius:0;background:none;color:var(--mut);padding:6px 10px;justify-content:center;font-size:.95rem}
 .seg [aria-pressed=true]{background:var(--brass);color:#22180a}
-#q{font:inherit;color:var(--ink);background:#0c1a21;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
-#q::placeholder{color:#8aa3a9}
+#q{font:inherit;color:var(--ink);background:#0f0b08;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
+#q::placeholder{color:#9c8a72}
 .kinds{display:flex;flex-wrap:wrap;gap:6px}
 .kinds button{min-height:36px;padding:3px 10px 3px 7px;gap:5px;font-size:.88rem;font-weight:500;background:none;color:var(--mut)}
 .kinds [aria-pressed=true]{color:var(--ink);background:var(--up)}
@@ -45,7 +45,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 .none{color:var(--mut);margin-top:10px}
 
 #tools{position:absolute;z-index:900;right:12px;top:12px;display:flex;gap:8px}
-#tools button{background:var(--bg);box-shadow:0 3px 12px #0b1a2144}
+#tools button{background:var(--bg);box-shadow:0 3px 12px #0a060444}
 #tools [aria-pressed=true]{background:var(--brass);color:#22180a;border-color:var(--brass)}
 #hint{position:absolute;z-index:900;right:12px;top:66px;max-width:min(330px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--brass);border-radius:8px;padding:10px 14px}
 #hint b{font-size:1.25rem;display:block}
@@ -77,7 +77,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 .name.quiet{visibility:hidden}
 .box b{font:600 13px 'IBM Plex Sans Thai',sans-serif;color:#7d2f10;text-shadow:0 0 3px var(--halo),0 0 4px var(--halo)}
 .leaflet-container a{color:inherit}.leaflet-control-attribution{display:none}
-.leaflet-bar{border:0!important;margin:0 12px 58px 0!important;box-shadow:0 3px 12px #0b1a2144!important}
+.leaflet-bar{border:0!important;margin:0 12px 58px 0!important;box-shadow:0 3px 12px #0a060444!important}
 .leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 
 @media(max-width:760px){
@@ -100,7 +100,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 .note{white-space:pre-wrap;overflow-wrap:anywhere}.log{margin-top:12px;color:var(--mut);font-size:.85rem}.bad{color:#ffb4a2}
 #side.editing #q,#side.editing .kinds{display:none!important}
 #f{display:grid;gap:12px}#f label{display:grid;gap:4px;font-weight:600;font-size:.95rem}#f small{margin-top:-8px;line-height:1.45}
-#f input,#f select,#f textarea{font:inherit;font-weight:400;color:var(--ink);background:#0c1a21;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
+#f input,#f select,#f textarea{font:inherit;font-weight:400;color:var(--ink);background:#0f0b08;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;width:100%}
 #f textarea{resize:vertical;line-height:1.55}#f [readonly],#f :disabled{opacity:.7}
 .pos{padding:10px 12px;background:var(--panel);border-radius:6px}.pos .act{margin-top:8px}.pos button{min-height:40px;padding:5px 12px;font-size:.9rem}
 .err{color:#ffb4a2}.err:empty{display:none}#f .act{margin-top:0}#f .pos .act{margin-top:8px}
