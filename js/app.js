@@ -23,6 +23,7 @@ const ICON = {
 const svg = t => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICON[t]}</svg>`;
 const slug = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const API = 'https://halcyon-desk.momlalalove.workers.dev'; // ล็อกอินและฐานข้อมูลใช้ระบบหลังบ้านของ Halcyon Desk
+const NOTES = 'https://paxbuked.github.io/halcyon-dmtools/notes/'; // สมุดบันทึก DM: โพสต์ที่เชื่อมกับสถานที่นี้ มากับ /atlas/dm (เฉพาะ DM)
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’-]/g, '').trim();
 const regKey = new Map(Object.entries(R).map(([k, r]) => [r.id, k])), BASE = new Map(D.places.filter(p => p.id).map(p => [p.id, p]));
 const fixed = p => regKey.has(p.id); // Automarath: หน้าใน Notion คือหน้าดินแดน ไม่ใช่แถวในฐานข้อมูลสถานที่
@@ -320,6 +321,7 @@ async function dmBox(p) {
   const box = $('dm'); if (!box || on !== p || F) return;
   const ACT = { add: 'เพิ่ม', edit: 'แก้', drop: 'ลบ' };
   box.querySelector('.none').outerHTML = `<h3>โน้ตลับของ DM</h3>${x.err ? `<p class="none">${esc(x.err.message)}</p>` : x.note ? `<p class="note">${esc(x.note)}</p>` : '<p class="none">ยังไม่มีโน้ต ผู้เล่นมองไม่เห็นส่วนนี้</p>'}
+    ${x.posts?.length ? `<h3>ในสมุดบันทึก DM</h3><p class="posts">${x.posts.map(q => `<a href="${NOTES}#p-${esc(q.id)}" target="_blank" rel="noopener">${esc(q.title)}</a> <small>${esc(q.tags.join(', '))}</small>`).join('<br>')}</p>` : ''}
     <div class="act">${x.err?.code === 'login' ? '<button data-do="login">เข้าสู่ระบบใหม่</button>' : `<button data-do="edit">${fixed(p) ? 'แก้โน้ต' : 'แก้ข้อมูลและโน้ต'}</button>`}${x.mine && p.rev ? '<button data-do="drop" class="bad">ลบที่นี่</button>' : ''}</div>
     ${x.log?.length ? `<p class="log">${x.log.map(l => `${ACT[l.act] || ''}โดย ${esc(l.who)} ${when(l.at)}`).join('<br>')}</p>` : ''}`;
 }
