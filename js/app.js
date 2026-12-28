@@ -23,7 +23,7 @@ const ICON = {
 const svg = t => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICON[t]}</svg>`;
 const slug = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const API = 'https://halcyon-desk.momlalalove.workers.dev'; // ล็อกอินและฐานข้อมูลใช้ระบบหลังบ้านของ Halcyon Desk
-const NOTES = 'https://paxbuked.github.io/halcyon-dmtools/notes/'; // สมุดบันทึก DM: โพสต์ที่เชื่อมกับสถานที่นี้ มากับ /atlas/dm (เฉพาะ DM)
+const NOTES = 'https://paxbuked.github.io/halcyon-dmtools/notes/'; // โน้ตของ DM ทุกอันอยู่ในสมุดบันทึก DM ที่นี่แสดงของที่เชื่อมกับสถานที่นี้และเขียนต่อท้ายได้ (เฉพาะ DM)
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’-]/g, '').trim();
 const regKey = new Map(Object.entries(R).map(([k, r]) => [r.id, k])), BASE = new Map(D.places.filter(p => p.id).map(p => [p.id, p]));
 const fixed = p => regKey.has(p.id); // Automarath: หน้าใน Notion คือหน้าดินแดน ไม่ใช่แถวในฐานข้อมูลสถานที่
@@ -282,7 +282,7 @@ function route() {
 const MSG = {
   login: 'หมดเวลาเข้าสู่ระบบ ที่กรอกไว้ยังอยู่ เข้าสู่ระบบใหม่แล้วกดบันทึกอีกครั้ง', forbidden: 'บัญชีนี้ไม่มี role Halcyon DM', changed: 'มี DM คนอื่นแก้ที่นี่ไปแล้วระหว่างที่คุณกรอก คัดลอกข้อความของคุณไว้ก่อน แล้วกดยกเลิกและเปิดแก้ใหม่',
   dup: 'มีสถานที่ชื่อนี้อยู่แล้ว ลองค้นหาแล้วแก้ของเดิม', bad_name: 'ใส่ชื่อภาษาอังกฤษ และไม่ต้องใส่วงเล็บ', bad_img: 'ลิงก์ภาพต้องขึ้นต้นด้วย https://', img_discord: 'ลิงก์ภาพจาก Discord หมดอายุเอง ใช้ที่ฝากภาพอื่น เช่น postimg', too_long: 'ข้อความยาวเกินไป',
-  gone: 'ที่นี่ถูกลบไปแล้ว', not_mine: 'ลบได้เฉพาะที่คุณเพิ่มเอง ที่อื่นให้ลบใน Notion', atlas_access: 'Tally เข้าฐานข้อมูลใน Notion ไม่ได้ แจ้ง Pax', atlas_notes: 'ต่อกับที่เก็บโน้ตลับไม่ได้', busy: 'Notion รับคำขอไม่ทัน รอสักครู่แล้วลองใหม่', refused: 'Notion ไม่รับข้อมูลนี้ ลองเลือกดินแดนใหม่'
+  gone: 'ที่นี่ถูกลบไปแล้ว', not_mine: 'ลบได้เฉพาะที่คุณเพิ่มเอง ที่อื่นให้ลบใน Notion', atlas_access: 'Tally เข้าฐานข้อมูลใน Notion ไม่ได้ แจ้ง Pax', atlas_notes: 'ต่อกับที่เก็บโน้ตของ DM ไม่ได้', codex_db: 'ต่อกับสมุดบันทึก DM ไม่ได้ ลองใหม่อีกครั้ง', busy: 'Notion รับคำขอไม่ทัน รอสักครู่แล้วลองใหม่', refused: 'Notion ไม่รับข้อมูลนี้ ลองเลือกดินแดนใหม่'
 };
 const ses = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
 async function call(path, body) {
@@ -318,12 +318,25 @@ async function load() {
 }
 async function dmBox(p) {
   let x; try { x = await call('/atlas/dm?key=' + encodeURIComponent(keyOf(p))); } catch (e) { x = { err: e }; }
-  const box = $('dm'); if (!box || on !== p || F) return;
+  const box = $('dm'), wait = box?.querySelector('.none'); if (!wait || on !== p || F || $('nf')) return; // หน้าเดียวกันอาจถูกวาดซ้ำตอนข้อมูลสดมาถึง
   const ACT = { add: 'เพิ่ม', edit: 'แก้', drop: 'ลบ' };
-  box.querySelector('.none').outerHTML = `<h3>โน้ตลับของ DM</h3>${x.err ? `<p class="none">${esc(x.err.message)}</p>` : x.note ? `<p class="note">${esc(x.note)}</p>` : '<p class="none">ยังไม่มีโน้ต ผู้เล่นมองไม่เห็นส่วนนี้</p>'}
-    ${x.posts?.length ? `<h3>ในสมุดบันทึก DM</h3><p class="posts">${x.posts.map(q => `<a href="${NOTES}#p-${esc(q.id)}" target="_blank" rel="noopener">${esc(q.title)}</a> <small>${esc(q.tags.join(', '))}</small>`).join('<br>')}</p>` : ''}
-    <div class="act">${x.err?.code === 'login' ? '<button data-do="login">เข้าสู่ระบบใหม่</button>' : `<button data-do="edit">${fixed(p) ? 'แก้โน้ต' : 'แก้ข้อมูลและโน้ต'}</button>`}${x.mine && p.rev ? '<button data-do="drop" class="bad">ลบที่นี่</button>' : ''}</div>
+  const ref = p.id ? 'n:' + p.id : 's:' + p.s, key = 'atlas-note-' + ref, plain = t => esc(t.replace(/^#{1,3}\s+/gm, '').replace(/\*\*(.+?)\*\*/g, '$1')), pics = n => n ? ` · มีรูป ${n} รูป ดูในสมุดบันทึก` : '';
+  const adds = x.adds || [], posts = x.posts || [];
+  wait.outerHTML = `<h3>โน้ตของ DM</h3>${x.err ? `<p class="none">${esc(x.err.message)}</p>` : `
+    ${x.bookError ? '<p class="none">ดึงสมุดบันทึก DM ไม่ได้ ลองเปิดที่นี่ใหม่อีกครั้ง</p>' : ''}
+    ${posts.map(q => `<details class="post"><summary><b>${esc(q.title)}</b> <small>${esc(q.tags.join(', '))}</small></summary>${q.body ? `<p class="note">${plain(q.body)}</p>` : ''}<p class="by">${esc(q.who)} ${when(q.edited)}${pics(q.pics)} <a href="${NOTES}#p-${esc(q.id)}" target="_blank" rel="noopener">เปิดในสมุดบันทึก</a></p></details>`).join('')}
+    ${adds.map(a => `<div class="add">${a.body ? `<p class="note">${plain(a.body)}</p>` : ''}<p class="by">${esc(a.who)} ${when(a.edited)}${pics(a.pics)}</p></div>`).join('')}
+    ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}${!x.bookError && !x.note && !adds.length && !posts.length ? '<p class="none">ยังไม่มีโน้ต ผู้เล่นมองไม่เห็นส่วนนี้</p>' : ''}
+    <form id="nf"><label>เพิ่มโน้ต<textarea rows="3" maxlength="6000">${esc(ses.get(key) || '')}</textarea></label><p class="err" role="alert"></p><div class="act"><button class="btn main">บันทึก</button><a class="btn" href="${NOTES}#${ref.replace(':', '-')}" target="_blank" rel="noopener">เปิดในสมุดบันทึก DM</a></div><small>เห็นเฉพาะ DM ใส่รูป แก้ หรือลบได้ในสมุดบันทึก</small></form>`}
+    <div class="act">${x.err?.code === 'login' ? '<button data-do="login">เข้าสู่ระบบใหม่</button>' : fixed(p) ? '' : '<button data-do="edit">แก้ข้อมูลสถานที่</button>'}${x.mine && p.rev ? '<button data-do="drop" class="bad">ลบที่นี่</button>' : ''}</div>
     ${x.log?.length ? `<p class="log">${x.log.map(l => `${ACT[l.act] || ''}โดย ${esc(l.who)} ${when(l.at)}`).join('<br>')}</p>` : ''}`;
+  const f = $('nf'); if (!f) return; const t = f.querySelector('textarea'), ok = f.querySelector('button'), err = f.querySelector('.err');
+  t.oninput = () => ses.set(key, t.value.trim() ? t.value : null);
+  f.onsubmit = async e => {
+    e.preventDefault(); if (!t.value.trim()) return t.focus(); ok.disabled = true; err.textContent = '';
+    try { await call('/codex/add', { ref, body: t.value, imgs: [] }); ses.set(key, null); if (on === p && !F) { box.innerHTML = '<p class="say" role="status">บันทึกในสมุดบันทึก DM แล้ว</p><p class="none">กำลังโหลดโน้ตของ DM…</p>'; dmBox(p); } }
+    catch (x) { ok.disabled = false; err.innerHTML = esc(x.message) + (x.code === 'login' ? ' <button type="button" data-do="login">เข้าสู่ระบบ</button>' : ''); }
+  };
 }
 
 /* ฟอร์ม: กดแผนที่เพื่อวางหมุด */
@@ -332,67 +345,55 @@ const toReach = ([x, y]) => [r1((x - REACH_BOX[0]) / (REACH_BOX[2] - REACH_BOX[0
 const toWorld = ([x, y]) => [r1(REACH_BOX[0] + x / 1600 * (REACH_BOX[2] - REACH_BOX[0])), r1(REACH_BOX[1] + y / 900 * (REACH_BOX[3] - REACH_BOX[1]))];
 const editLayer = L.layerGroup().addTo(map);
 function place(at) {
-  if (!F || F.fixed) return; const c = [r1(Math.min(1600, Math.max(0, at.lng))), r1(Math.min(900, Math.max(0, -at.lat)))];
+  if (!F) return; const c = [r1(Math.min(1600, Math.max(0, at.lng))), r1(Math.min(900, Math.max(0, -at.lat)))];
   if (cur === 'world') { F.w = c; F.m = inReach(c) ? toReach(c) : null; } else { F.m = c; if (F.w) F.w = toWorld(c); }
   F.moved = true; keep(); drawEdit();
 }
 function drawEdit() {
   editLayer.clearLayers(); if (!F) return; const c = F[MAPS[cur].key];
-  if (c && !F.fixed) { const k = L.marker(ll(...c), { draggable: true, keyboard: false, zIndexOffset: 22000, icon: L.divIcon({ className: 'grip here', iconSize: [0, 0] }) }).addTo(editLayer); k.on('dragend', () => place(k.getLatLng())); }
-  if (F.fixed) return hint('');
+  if (c) { const k = L.marker(ll(...c), { draggable: true, keyboard: false, zIndexOffset: 22000, icon: L.divIcon({ className: 'grip here', iconSize: [0, 0] }) }).addTo(editLayer); k.on('dragend', () => place(k.getLatLng())); }
   const has = Object.values(MAPS).filter(m => F[m.key]).map(m => m.title), alt = cur === 'world' ? 'reach' : 'world';
   $('f-pos').innerHTML = `${has.length ? `หมุดอยู่บนแผนที่ ${has.join(' และ ')}` : 'ยังไม่ได้วางหมุด'}<span class="act"><button type="button" data-do="alt" data-to="${alt}">ไปแผนที่ ${MAPS[alt].title}</button>${has.length ? '<button type="button" data-do="nopin">เอาหมุดออก</button>' : ''}</span>`;
   hint(c ? 'ลากหมุดหรือกดที่ใหม่เพื่อย้าย' : 'กดแผนที่ตรงที่จะวางหมุด');
 }
 function form(p, draft) {
-  if (measuring) stopMeasure(); const lock = !!p && fixed(p), pinned = !!p && D.places.some(x => !x.id && slug(x.n) === p.s); // ชื่อหมุดในไฟล์แผนที่ใช้จับคู่ เปลี่ยนแล้วจะขึ้นสองที่
-  F = { p, fixed: lock, w: p?.w || null, m: p?.m || null, moved: false, noteAt: 0, note: '', noteOk: !p, ...(draft?.pos || {}) }; view = 'form';
-  const orig = { n: p?.n || '', th: p?.th || '', t: p?.t || 'S', land: p ? (p.r ? 'r' + p.r : 'c' + p.land) : cur === 'reach' ? 'r51' : '', d: p?.d || '', img: p?.img || '', note: '' }, v = draft?.v || orig;
+  if (measuring) stopMeasure(); const pinned = !!p && D.places.some(x => !x.id && slug(x.n) === p.s); // ชื่อหมุดในไฟล์แผนที่ใช้จับคู่ เปลี่ยนแล้วจะขึ้นสองที่
+  F = { p, w: p?.w || null, m: p?.m || null, moved: false, ...(draft?.pos || {}) }; view = 'form';
+  const orig = { n: p?.n || '', th: p?.th || '', t: p?.t || 'S', land: p ? (p.r ? 'r' + p.r : 'c' + p.land) : cur === 'reach' ? 'r51' : '', d: p?.d || '', img: p?.img || '' }, v = draft?.v || orig;
   const opt = (val, t) => `<option value="${val}"${val === v.land ? ' selected' : ''}>${esc(t)}</option>`;
   $('side').classList.add('open', 'editing');
-  $('body').innerHTML = `<form id="f"><h2>${p ? `แก้ ${esc(p.n)}` : 'เพิ่มสถานที่'}</h2>${lock ? '<p class="none">ข้อมูลเมืองหลวงแก้ที่หน้าเขตเมืองหลวงใน Notion ที่นี่แก้ได้เฉพาะโน้ตลับ</p>' : `
+  $('body').innerHTML = `<form id="f"><h2>${p ? `แก้ ${esc(p.n)}` : 'เพิ่มสถานที่'}</h2>
     <div id="f-pos" class="pos"></div>
     <label>ชื่ออังกฤษ<input name="n" required maxlength="80" value="${esc(v.n)}"${pinned ? ' readonly' : ''}></label>${pinned ? '<small>ชื่อนี้ผูกกับหมุดในไฟล์แผนที่ เปลี่ยนที่นี่ไม่ได้</small>' : ''}
     <label>ชื่อไทย<input name="th" maxlength="80" value="${esc(v.th)}"></label>
     <label>ประเภท<select name="t">${Object.entries(KIND).map(([k, t]) => `<option value="${k}"${k === v.t ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>ดินแดน<select name="land" required><option value="">เลือกดินแดน</option>${['Novia', 'Hesperia', 'Orientia', 'Calidora', 'Primordia'].map(c => `<optgroup label="${c}">${Object.entries(R).filter(([, r]) => r.c === c).map(([k, r]) => opt('r' + k, r.n + (r.th ? ` (${r.th})` : ''))).join('')}${opt('c' + c, `${c} (ไม่ขึ้นกับดินแดนไหน)`)}</optgroup>`).join('')}</select></label>
     <label>คำอธิบาย<textarea name="d" rows="6" maxlength="1900">${esc(v.d)}</textarea></label><small>ผู้เล่นเห็นข้อความนี้ ถ้ามีข่าวลือ พิมพ์ต่อท้ายว่า ข่าวลือ: แล้วตามด้วยเนื้อหา</small>
-    <label>ลิงก์ภาพ<input name="img" type="url" maxlength="1000" placeholder="https://" value="${esc(v.img)}"></label>`}
-    <label>โน้ตลับของ DM<textarea name="note" rows="4" maxlength="4000"${p ? ' disabled placeholder="กำลังโหลด…"' : ''}>${esc(v.note)}</textarea></label><small>เห็นเฉพาะ DM ที่เข้าสู่ระบบ ไม่ลงใน Notion</small>
+    <label>ลิงก์ภาพ<input name="img" type="url" maxlength="1000" placeholder="https://" value="${esc(v.img)}"></label>
     <p id="f-err" class="err" role="alert"></p><div class="act"><button class="btn main" id="f-ok">${p ? 'บันทึก' : 'เพิ่มลงแผนที่'}</button><button type="button" data-do="cancel">ยกเลิก</button></div></form>`;
-  $('body').scrollTop = 0; F.start = JSON.stringify(lock ? values() : orig); F.dirty = !!draft; drawEdit();
+  $('body').scrollTop = 0; F.start = JSON.stringify(orig); F.dirty = !!draft; drawEdit();
   $('f').addEventListener('input', keep); $('f').addEventListener('submit', e => { e.preventDefault(); save(); });
-  if (p) loadNote(p, draft);
 }
-async function loadNote(p, draft) {
-  const f = F, box = $('f').elements.note;
-  try { const x = await call('/atlas/dm?key=' + encodeURIComponent(keyOf(p))); if (F !== f) return; const typed = draft && 'note' in draft.v && draft.noteOk ? draft.v.note : x.note; f.note = x.note; f.noteAt = x.noteAt; f.noteOk = true; box.value = typed; box.disabled = false; box.placeholder = ''; f.start = JSON.stringify({ ...JSON.parse(f.start), note: x.note }); }
-  catch (e) { if (F === f) box.placeholder = e.message; }
-}
-const values = () => Object.fromEntries(['n', 'th', 't', 'land', 'd', 'img', 'note'].map(k => [k, $('f').elements[k]?.value ?? '']));
-function keep() { const v = values(); F.dirty = F.moved || JSON.stringify(v) !== F.start; ses.set('atlas-draft', F.dirty ? JSON.stringify({ s: F.p?.s || '', map: cur, v, noteOk: F.noteOk, pos: { w: F.w, m: F.m, moved: F.moved } }) : null); }
+const values = () => Object.fromEntries(['n', 'th', 't', 'land', 'd', 'img'].map(k => [k, $('f').elements[k]?.value ?? '']));
+function keep() { const v = values(); F.dirty = F.moved || JSON.stringify(v) !== F.start; ses.set('atlas-draft', F.dirty ? JSON.stringify({ s: F.p?.s || '', map: cur, v, pos: { w: F.w, m: F.m, moved: F.moved } }) : null); }
 function closeForm(force) {
   if (!force && F.dirty && !confirm('ทิ้งที่กรอกไว้ไหม')) return false;
   ses.set('atlas-draft', null); F = null; editLayer.clearLayers(); hint(''); $('side').classList.remove('editing'); return true;
 }
 async function save() {
   const f = F, p = f.p, v = values(), err = $('f-err'), ok = $('f-ok'), body = { key: p ? keyOf(p) : '', rev: p?.rev }; err.textContent = '';
-  if (!f.fixed) {
-    if (!f.w && !f.m && !p) { err.textContent = 'กดบนแผนที่เพื่อวางหมุดก่อน'; return; }
-    if (v.img && /discordapp\.(com|net)/.test(v.img)) { err.textContent = MSG.img_discord; return; }
-    const r = v.land[0] === 'r' ? R[v.land.slice(1)] : null, live = !!p?.rev, at = k => !f.moved && live ? p.raw[k] : f[k] || (live ? false : null);
-    const next = { n: v.n, th: v.th, t: v.t, reg: r?.id || '', c: r ? r.c : v.land.slice(1), d: v.d, img: v.img, w: at('w'), m: at('m') };
-    if (!p || f.moved || JSON.stringify({ ...v, note: 0 }) !== JSON.stringify({ ...JSON.parse(f.start), note: 0 })) body.place = next;
-  }
-  if (f.noteOk && v.note.trim() !== f.note) { body.note = v.note; body.noteAt = f.noteAt; }
-  if (!body.place && body.note === undefined) { closeForm(true); return p ? show(p) : list(); }
+  if (!f.w && !f.m && !p) { err.textContent = 'กดบนแผนที่เพื่อวางหมุดก่อน'; return; }
+  if (v.img && /discordapp\.(com|net)/.test(v.img)) { err.textContent = MSG.img_discord; return; }
+  if (p && !f.moved && JSON.stringify(v) === f.start) { closeForm(true); return show(p); }
+  const r = v.land[0] === 'r' ? R[v.land.slice(1)] : null, live = !!p?.rev, at = k => !f.moved && live ? p.raw[k] : f[k] || (live ? false : null);
+  body.place = { n: v.n, th: v.th, t: v.t, reg: r?.id || '', c: r ? r.c : v.land.slice(1), d: v.d, img: v.img, w: at('w'), m: at('m') };
   ok.disabled = true; ok.textContent = 'กำลังบันทึก…';
   try {
     const j = await call('/atlas/save', body); if (F !== f) return;
     if (!LIVE) LIVE = (await call('/atlas')).list;
     if (j.place) refresh([...LIVE.filter(x => x.id !== j.place.id), j.place]);
     closeForm(true); const q = j.place ? P.find(x => x.id === j.place.id) : bySlug.get(p.s);
-    history.replaceState(null, '', '#' + q.s); show(q, false, j.noteError ? `บันทึกสถานที่แล้ว แต่โน้ตลับยังไม่ได้บันทึก: ${MSG[j.noteError] || 'ลองใหม่อีกครั้ง'}` : 'บันทึกแล้ว ผู้เล่นที่โหลดหน้าใหม่จะเห็น ช้าสุดราว 1 นาที');
+    history.replaceState(null, '', '#' + q.s); show(q, false, 'บันทึกแล้ว ผู้เล่นที่โหลดหน้าใหม่จะเห็น ช้าสุดราว 1 นาที');
   } catch (e) {
     if (F !== f) return; err.innerHTML = esc(e.message) + (e.code === 'login' ? ' <button type="button" data-do="login">เข้าสู่ระบบ</button>' : ''); ok.disabled = false; ok.textContent = p ? 'บันทึก' : 'เพิ่มลงแผนที่';
     if (e.code === 'changed' || e.code === 'gone') call('/atlas').then(j => { if (F === f) refresh(j.list); }).catch(() => {});
