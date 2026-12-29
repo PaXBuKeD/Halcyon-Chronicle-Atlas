@@ -143,7 +143,7 @@ const basesAt = p => (bases || []).filter(b => NEAR[b.place] === p.s || siteOf(b
 const basePart = p => { const l = basesAt(p); return l.length ? `<h3>ฐานของผู้เล่น (${l.length})</h3><ul class="rows bases">${l.map(b => `<li><a href="${BASTION}${encodeURIComponent(b.id)}">${HOUSE}<span>${esc(b.name)}<small>${esc([(b.members || []).map(m => m.char).join(', '), siteOf(b) !== p.s ? b.location : ''].filter(Boolean).join(' · '))}</small></span></a></li>`).join('')}</ul>` : ''; };
 const HOUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 18V5h3v2.4h2.5V5h3v2.4H14V5h3v13h-4.6v-4.4H7.6V18z" fill="#7a3fa0" stroke="#fffaf0" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 async function loadBases() {
-  try { const r = await fetch(HB + '/bastions'), j = await r.json(); if (!r.ok || !Array.isArray(j.list)) throw 0; bases = j.list; } catch { bases = null; $('t-base').hidden = true; return; }
+  try { const r = await fetch(HB + '/bastions'), j = await r.json(); if (!r.ok || !Array.isArray(j.list)) throw 0; bases = j.list.filter(b => b.id !== 'sampleelm'); /* ฐานตัวอย่างไม่ใช่ฐานของผู้เล่น */ } catch { bases = null; $('t-base').hidden = true; return; }
   $('t-base').hidden = !bases.length; drawBases(); if (view === 'place' && on && !F && basesAt(on).length) { const e = $('homes'); if (e) e.innerHTML = basePart(on); }
 }
 function drawBases() {
