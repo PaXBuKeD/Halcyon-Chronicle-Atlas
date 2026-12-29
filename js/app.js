@@ -402,7 +402,7 @@ function drawEdit() {
 }
 function form(p, draft) {
   if (measuring) stopMeasure(); const pinned = !!p && D.places.some(x => !x.id && slug(x.n) === p.s); // ชื่อหมุดในไฟล์แผนที่ใช้จับคู่ เปลี่ยนแล้วจะขึ้นสองที่
-  F = { p, w: p?.w || null, m: p?.m || null, moved: false, ...(draft?.pos || {}) }; view = 'form';
+  F = { p, w: p?.w || null, m: p?.m || null, moved: false, rev: p?.rev, ...(draft?.pos || {}) }; view = 'form';
   const orig = { n: p?.n || '', th: p?.th || '', t: p?.t || 'S', land: p ? (p.r ? 'r' + p.r : 'c' + p.land) : cur === 'reach' ? 'r51' : '', d: p?.d || '', img: p?.img || '' }, v = draft?.v || orig;
   const opt = (val, t) => `<option value="${val}"${val === v.land ? ' selected' : ''}>${esc(t)}</option>`;
   $('side').classList.add('open', 'editing');
@@ -419,13 +419,13 @@ function form(p, draft) {
   $('f').addEventListener('input', keep); $('f').addEventListener('submit', e => { e.preventDefault(); save(); });
 }
 const values = () => Object.fromEntries(['n', 'th', 't', 'land', 'd', 'img'].map(k => [k, $('f').elements[k]?.value ?? '']));
-function keep() { const v = values(); F.dirty = F.moved || JSON.stringify(v) !== F.start; ses.set('atlas-draft', F.dirty ? JSON.stringify({ s: F.p?.s || '', map: cur, v, pos: { w: F.w, m: F.m, moved: F.moved } }) : null); }
+function keep() { const v = values(); F.dirty = F.moved || JSON.stringify(v) !== F.start; ses.set('atlas-draft', F.dirty ? JSON.stringify({ s: F.p?.s || '', map: cur, v, pos: { w: F.w, m: F.m, moved: F.moved, rev: F.rev } }) /* rev ตอนเริ่มกรอก กันทับของ DM คนอื่น */ : null); }
 function closeForm(force) {
   if (!force && F.dirty && !confirm('ทิ้งที่กรอกไว้ไหม')) return false;
   ses.set('atlas-draft', null); F = null; editLayer.clearLayers(); hint(''); $('side').classList.remove('editing'); return true;
 }
 async function save() {
-  const f = F, p = f.p, v = values(), err = $('f-err'), ok = $('f-ok'), body = { key: p ? keyOf(p) : '', rev: p?.rev }; err.textContent = '';
+  const f = F, p = f.p, v = values(), err = $('f-err'), ok = $('f-ok'), body = { key: p ? keyOf(p) : '', rev: f.rev }; err.textContent = '';
   if (!f.w && !f.m && !p) { err.textContent = 'กดบนแผนที่เพื่อวางหมุดก่อน'; return; }
   if (v.img && /discordapp\.(com|net)/.test(v.img)) { err.textContent = MSG.img_discord; return; }
   if (p && !f.moved && JSON.stringify(v) === f.start) { closeForm(true); return show(p); }
@@ -434,7 +434,7 @@ async function save() {
   ok.disabled = true; ok.textContent = 'กำลังบันทึก…';
   try {
     const j = await call('/atlas/save', body); if (F !== f) return;
-    if (!LIVE) LIVE = (await call('/atlas')).list;
+    if (!LIVE) LIVE = await call('/atlas').then(x => x.list, () => []); // บันทึกไปแล้ว โหลดรายการไม่ได้ก็ไม่ใช่บันทึกพลาด
     if (j.place) refresh([...LIVE.filter(x => x.id !== j.place.id), j.place]);
     closeForm(true); const q = j.place ? P.find(x => x.id === j.place.id) : bySlug.get(p.s);
     history.replaceState(null, '', '#' + q.s); show(q, false, 'บันทึกแล้ว ผู้เล่นที่โหลดหน้าใหม่จะเห็น ช้าสุดราว 1 นาที');
