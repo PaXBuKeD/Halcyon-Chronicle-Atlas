@@ -131,6 +131,8 @@ function open(id, keep) {
   if (!keep) mark(null);
   drawTiles(); tidy(); list();
 }
+/** Leaflet ให้หมุดรับโฟกัสได้แต่ไม่รับ Enter กับ Space เอง */
+function keys(k) { k.on('keydown', e => { const o = e.originalEvent; if (o.key === 'Enter' || o.key === ' ') { o.preventDefault(); k.fire('click', { originalEvent: o, key: true }); } }); }
 /* ---------- ฐานของผู้เล่น: อ่านจาก Halcyon Bastion ปักหมุดตามที่ตั้งของฐาน ---------- */
 const HB = 'https://halcyon-bastion.momlalalove.workers.dev', BASTION = 'https://paxbuked.github.io/halcyon-bastion/#/b/';
 // ที่ตั้งในเว็บ Bastion ที่ใน Atlas ไม่มีหมุดของตัวเอง ให้ไปอยู่ที่หมุดของเมืองหลวง
@@ -151,7 +153,7 @@ function drawBases() {
     const t = `ฐานของผู้เล่นที่ ${p.n}: ${l.map(b => b.name).join(', ')}`;
     const k = L.marker(ll(...c), { alt: t, zIndexOffset: 3000, riseOnHover: true, icon: L.divIcon({ className: 'home', html: HOUSE + (l.length > 1 ? `<i>${l.length}</i>` : ''), iconSize: [0, 0] }) });
     k.on('add', () => { const e = k.getElement(); e.setAttribute('aria-label', t); e.title = t; });
-    k.on('click', e => F ? place(map.mouseEventToLatLng(e.originalEvent)) : measuring ? point(k.getLatLng(), p.n) : go(p.s));
+    keys(k); k.on('click', e => F ? place(e.key ? k.getLatLng() : map.mouseEventToLatLng(e.originalEvent)) : measuring ? point(k.getLatLng(), p.n) : go(p.s));
     homes.push(k.addTo(layer));
   }
 }
@@ -161,7 +163,7 @@ function drawPins() {
     const c = p[m.key]; if (!c) continue;
     const from = id === 'reach' ? (p.t === 'S' ? 1 : 0) : ({ C: .5, M: 1.8, T: 2.4, R: 3, S: 2.8 }[p.t]);
     const k = L.marker(ll(...c), { title: '', alt: p.n, zIndexOffset: (5 - RANK[p.t]) * 100, riseOnHover: true, icon: L.divIcon({ className: 'pin ' + p.t, html: svg(p.t) + `<span>${esc(p.n)}</span>`, iconSize: [0, 0] }) });
-    k.on('click', e => F ? place(map.mouseEventToLatLng(e.originalEvent)) : measuring ? point(k.getLatLng(), p.n) : (location.hash === '#' + p.s ? show(p) : location.hash = p.s));
+    keys(k); k.on('click', e => F ? place(e.key ? k.getLatLng() : map.mouseEventToLatLng(e.originalEvent)) : measuring ? point(k.getLatLng(), p.n) : (location.hash === '#' + p.s ? show(p) : location.hash = p.s));
     k.on('add', () => { const e = k.getElement(); e.setAttribute('aria-label', `${p.n} ${KIND[p.t]}`); e.classList.toggle('on', p === on); });
     const font = (RANK[p.t] < 2 ? '700 16px' : '600 13.5px') + ' "IBM Plex Sans Thai", sans-serif';
     pins.push({ p, k, from, font, w: width(p.n, font) });
