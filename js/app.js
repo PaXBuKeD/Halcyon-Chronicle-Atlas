@@ -24,12 +24,12 @@ const svg = t => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICON[t]}</svg>`;
 const slug = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const API = 'https://halcyon-desk.momlalalove.workers.dev'; // ล็อกอินและฐานข้อมูลใช้ระบบหลังบ้านของ Halcyon Desk
 const NOTES = 'https://paxbuked.github.io/halcyon-dmtools/notes/'; // โน้ตของ DM ทุกอันอยู่ในสมุดบันทึก DM ที่นี่แสดงของที่เชื่อมกับสถานที่นี้และเขียนต่อท้ายได้ (เฉพาะ DM)
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’-]/g, '').trim();
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[-\s]+/g, ' ').trim(), near = (t, q) => t.includes(q) || t.replace(/ /g, '').includes(q.replace(/ /g, ''));
 const regKey = new Map(Object.entries(R).map(([k, r]) => [r.id, k])), BASE = new Map(D.places.filter(p => p.id).map(p => [p.id, p]));
 const fixed = p => regKey.has(p.id); // Automarath: หน้าใน Notion คือหน้าดินแดน ไม่ใช่แถวในฐานข้อมูลสถานที่
 let P = [], bySlug = new Map();
 function fill(list) {
-  P = list.map(p => { const s = slug(p.n), land = p.r ? R[p.r].c : p.c; return { ...p, s, land, find: norm([p.n, p.th].join(' ')), deep: norm([p.d, p.r ? R[p.r].n + ' ' + R[p.r].th : land].join(' ')) }; });
+  P = list.map(p => { const n = slug(p.n), s = n === 'world' || n === 'reach' ? n + '-place' : n, land = p.r ? R[p.r].c : p.c; return { ...p, s, land, find: norm([p.n, p.th].join(' ')), deep: norm([p.d, p.r ? R[p.r].n + ' ' + R[p.r].th : land].join(' ')) }; });
   bySlug = new Map(P.map(p => [p.s, p]));
 }
 fill(D.places);
@@ -156,10 +156,10 @@ function show(p, still, say) {
   if (p.w || p.m) { if (!p[here]) open(other, true); }
   mark(p); $('side').classList.add('open');
   const c = p[MAPS[cur].key], alt = cur === 'world' ? 'reach' : 'world', reg = R[p.r];
-  const [txt, rumor] = p.d.split(/\s*ข่าวลือ:\s*/), copy = `<button data-copy="${p.s}">คัดลอกลิงก์</button>`;
+  const [txt, ...more] = p.d.split(/\s*ข่าวลือ:\s*/), rumor = more.filter(Boolean), copy = `<button data-copy="${p.s}">คัดลอกลิงก์</button>`;
   $('body').innerHTML = `<button class="back" data-back>← รายชื่อ</button><h2>${esc(p.n)}</h2>${p.th ? `<p class="th">${esc(p.th)}</p>` : ''}${p.img ? `<img class="pic" src="${esc(p.img)}" alt="ภาพของ ${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
     <p class="meta">${svg(p.t)} ${KIND[p.t]}${reg ? ` ${p.r === '51' && p.t === 'C' ? 'ของสหพันธรัฐ Novia' : `ใน <button class="link" data-reg="${p.r}">${+p.r > 51 && +p.r < 57 ? 'รัฐ ' : p.r === '51' ? 'เขตเมืองหลวง ' : ''}${esc(reg.n)}</button>`}` : p.land ? ` ใน ${esc(p.land)}` : ''}</p>
-    <p class="txt">${esc(txt)}</p>${rumor ? `<p class="rumor"><b>ข่าวลือ</b> ${esc(rumor)}</p>` : ''}
+    <p class="txt">${esc(txt)}</p>${rumor.map(x => `<p class="rumor"><b>ข่าวลือ</b> ${esc(x)}</p>`).join('')}
     ${c ? '' : '<p class="none">ที่นี่ยังไม่มีตำแหน่งบนแผนที่</p>'}
     <div class="act">${p.id ? `<a class="btn main" href="${notion(p.id)}" target="_blank" rel="noopener">อ่านใน Notion</a>` : ''}
     ${p[MAPS[alt].key] && c ? `<button data-alt="${alt}">ดูบนแผนที่ ${alt === 'world' ? 'Telluria' : 'The Thundermere Reach'}</button>` : ''}
@@ -189,9 +189,9 @@ function list() {
   if (F) return; view = 'list';
   const q = norm($('q').value), key = MAPS[cur].key; let html = '';
   if (q) {
-    const regs = Object.entries(R).filter(([, r]) => norm(r.n + ' ' + r.th).includes(q));
-    const a = P.filter(p => p.find.includes(q)).sort((x, y) => y.find.startsWith(q) - x.find.startsWith(q) || RANK[x.t] - RANK[y.t]);
-    const b = P.filter(p => !p.find.includes(q) && p.deep.includes(q)).slice(0, 40);
+    const regs = Object.entries(R).filter(([, r]) => near(norm(r.n + ' ' + r.th), q));
+    const a = P.filter(p => near(p.find, q)).sort((x, y) => y.find.startsWith(q) - x.find.startsWith(q) || RANK[x.t] - RANK[y.t]);
+    const b = P.filter(p => !near(p.find, q) && p.deep.includes(q)).slice(0, 40);
     html = (regs.length ? `<h3>ดินแดน</h3><ul class="rows">${regs.map(([k, r]) => `<li><button data-reg="${k}"><span>${esc(r.n)}<small>${esc(r.c)}</small></span></button></li>`).join('')}</ul>` : '')
       + (a.length ? `<h3>ชื่อที่ตรงกัน</h3><ul class="rows">${a.map(row).join('')}</ul>` : '')
       + (b.length ? `<h3>มีคำนี้ในคำอธิบาย</h3><ul class="rows">${b.map(row).join('')}</ul>` : '');
@@ -209,7 +209,7 @@ function list() {
 /* ---------- วัดระยะ: วางจุดต่อกันได้เรื่อย ๆ ลากจุดเพื่อปรับ ลากวงเล็กกลางเส้นเพื่อเพิ่มจุดเลี้ยว ---------- */
 let measuring = false, pts = [], line = null, mark2 = L.layerGroup().addTo(map);
 function hint(h, acts) { $('hint-t').innerHTML = h; $('hint-a').hidden = !acts; $('hint').hidden = !h; }
-function startMeasure() { measuring = true; pts = []; map.doubleClickZoom.disable(); $('t-measure').setAttribute('aria-pressed', true); path(); }
+function startMeasure() { measuring = true; pts = []; if (!wide()) $('side').classList.remove('open'); map.doubleClickZoom.disable(); $('t-measure').setAttribute('aria-pressed', true); path(); }
 function stopMeasure() { measuring = false; pts = []; map.doubleClickZoom.enable(); mark2.clearLayers(); $('t-measure').setAttribute('aria-pressed', false); hint(''); }
 function point(at, n) {
   const last = pts[pts.length - 1];
