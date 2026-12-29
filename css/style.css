@@ -15,7 +15,9 @@ button:hover,.btn:hover{border-color:var(--brass)}
 #map{position:absolute;inset:0;background:var(--sea);font:inherit;outline-offset:-4px}
 #side{position:absolute;z-index:1000;inset:12px auto 12px 12px;width:var(--side);background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #0a060466}
 #side header{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
-h1{font-size:1.5rem}h1 b{color:var(--brass);font-weight:400}
+h1{font-size:1.5rem}.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;flex-direction:row-reverse}
+.hub{color:var(--mut);text-decoration:none;font-size:.9rem;min-height:40px;display:inline-flex;align-items:center}.hub:hover{color:var(--ink);text-decoration:underline}
+h1 b{color:var(--brass);font-weight:400}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1 1 auto;border:0;border-radius:0;background:none;color:var(--mut);padding:6px 10px;justify-content:center;font-size:.95rem}
 .seg [aria-pressed=true]{background:var(--brass);color:#22180a}
@@ -40,6 +42,11 @@ h1{font-size:1.5rem}h1 b{color:var(--brass);font-weight:400}
 .act>*{font-size:.93rem}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:.95rem}dt{color:var(--mut)}
 .rows button{width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:9px;padding:7px 2px;text-align:left;font-weight:500}
+#t-base::before{content:"";width:12px;height:12px;margin-right:8px;border-radius:3px;background:#7a3fa0;border:1px solid #fffaf0}#t-base[aria-pressed=false]::before{background:none}
+#tools #t-base[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--brass)}
+.bases a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}.bases a:hover{background:var(--panel)}
+.home{display:block!important;width:0!important;height:0!important;margin:0!important}.home svg{position:absolute;left:-12px;top:-34px;width:24px;height:24px;filter:drop-shadow(0 1px 2px #0008)}
+.home::before{content:"";position:absolute;left:-16px;top:-40px;width:32px;height:30px}.home i{position:absolute;left:6px;top:-40px;min-width:17px;padding:0 4px;border-radius:9px;background:#fffaf0;color:#3c1a55;font:700 11px/17px 'IBM Plex Sans Thai',sans-serif;text-align:center}
 .rows button:hover{background:var(--panel)}
 .rows span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}.rows small{display:block;font-weight:400}
 .none{color:var(--mut);margin-top:10px}
@@ -49,7 +56,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 #tools [aria-pressed=true]{background:var(--brass);color:#22180a;border-color:var(--brass)}
 #hint{position:absolute;z-index:900;right:12px;top:66px;max-width:min(330px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--brass);border-radius:8px;padding:10px 14px}
 #hint b{font-size:1.25rem;display:block}
-#hint-a{display:flex;gap:8px;margin-top:8px}
+#hint-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #hint-a button{min-height:40px;padding:5px 12px;font-size:.9rem}
 .grip{width:0!important;height:0!important;margin:0!important;background:none;border:0;cursor:grab}
 .grip::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px}
@@ -83,12 +90,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font
 @media(max-width:760px){
   #side{inset:auto 0 0 0;width:auto;border-radius:12px 12px 0 0;max-height:62dvh;border-width:1px 0 0}
   #side header{padding:10px 14px}
-  h1{display:none}
+  h1{display:none}#tools{left:12px;justify-content:flex-end;flex-wrap:wrap}#tools button{padding:8px 10px;font-size:.93rem}.hd{margin:-6px 0 -8px;justify-content:flex-end}
   .kinds{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px}.kinds button{flex:none}
   #body{padding:12px 14px 20px}
-  #side:not(.open) #body,#side:not(.open) .kinds{display:none}
+  #side:not(.open) #body,#side:not(.open) .kinds,#side:not(.open) .hd{display:none}
   .leaflet-control-zoom{display:none}
-  #scale{bottom:auto;top:66px;right:14px}#hint{top:104px}
+  #scale{bottom:auto;top:66px;right:14px}#hint{top:112px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 

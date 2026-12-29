@@ -39,6 +39,7 @@ function merge(live) {
   fill([...live.map(v => { const b = BASE.get(v.id) || pins.get(slug(v.n)); return { o: v.o, id: v.id, rev: v.rev, raw: { w: v.w, m: v.m }, n: v.n, th: v.th, t: v.t, r: regKey.get(v.reg) || '', c: v.c, d: v.d, img: v.img, w: at(v.w, b?.w), m: at(v.m, b?.m) }; }),
     ...D.places.filter(p => (!p.id || fixed(p)) && !names.has(slug(p.n)))].sort((a, b) => a.o - b.o));
 }
+const regSlug = new Map(Object.entries(R).map(([k, r]) => ['r-' + slug(r.n), k])), slugReg = k => 'r-' + slug(R[k].n);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
 const ll = (x, y) => L.latLng(-y, x);
@@ -130,6 +131,30 @@ function open(id, keep) {
   if (!keep) mark(null);
   drawTiles(); tidy(); list();
 }
+/* ---------- ฐานของผู้เล่น: อ่านจาก Halcyon Bastion ปักหมุดตามที่ตั้งของฐาน ---------- */
+const HB = 'https://halcyon-bastion.momlalalove.workers.dev', BASTION = 'https://paxbuked.github.io/halcyon-bastion/#/b/';
+// ที่ตั้งในเว็บ Bastion ที่ใน Atlas ไม่มีหมุดของตัวเอง ให้ไปอยู่ที่หมุดของเมืองหลวง
+const NEAR = { 'habitation-rings': 'automarath', 'old-leadendrift': 'automarath', 'engine-underbelly': 'automarath', anchorage: 'automarath', 'meridian-yards': 'automarath', 'corkscrew-junction': 'automarath' };
+const siteOf = b => slug(String(b.location || '').split(' (')[0]);
+let bases = null, homes = [], showBases = store.get('atlas-bases') !== '0';
+const basesAt = p => (bases || []).filter(b => NEAR[b.place] === p.s || siteOf(b) === p.s);
+const basePart = p => { const l = basesAt(p); return l.length ? `<h3>ฐานของผู้เล่น (${l.length})</h3><ul class="rows bases">${l.map(b => `<li><a href="${BASTION}${encodeURIComponent(b.id)}">${HOUSE}<span>${esc(b.name)}<small>${esc([(b.members || []).map(m => m.char).join(', '), siteOf(b) !== p.s ? b.location : ''].filter(Boolean).join(' · '))}</small></span></a></li>`).join('')}</ul>` : ''; };
+const HOUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 18V5h3v2.4h2.5V5h3v2.4H14V5h3v13h-4.6v-4.4H7.6V18z" fill="#7a3fa0" stroke="#fffaf0" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+async function loadBases() {
+  try { const r = await fetch(HB + '/bastions'), j = await r.json(); if (!r.ok || !Array.isArray(j.list)) throw 0; bases = j.list; } catch { bases = null; $('t-base').hidden = true; return; }
+  $('t-base').hidden = !bases.length; drawBases(); if (view === 'place' && on && !F && basesAt(on).length) { const e = $('homes'); if (e) e.innerHTML = basePart(on); }
+}
+function drawBases() {
+  for (const k of homes) layer.removeLayer(k); homes = []; $('t-base').setAttribute('aria-pressed', showBases); if (!showBases || !bases || !cur) return;
+  for (const p of P) {
+    const c = p[MAPS[cur].key], l = c ? basesAt(p) : []; if (!l.length) continue;
+    const t = `ฐานของผู้เล่นที่ ${p.n}: ${l.map(b => b.name).join(', ')}`;
+    const k = L.marker(ll(...c), { alt: t, zIndexOffset: 3000, riseOnHover: true, icon: L.divIcon({ className: 'home', html: HOUSE + (l.length > 1 ? `<i>${l.length}</i>` : ''), iconSize: [0, 0] }) });
+    k.on('add', () => { const e = k.getElement(); e.setAttribute('aria-label', t); e.title = t; });
+    k.on('click', e => F ? place(map.mouseEventToLatLng(e.originalEvent)) : measuring ? point(k.getLatLng(), p.n) : go(p.s));
+    homes.push(k.addTo(layer));
+  }
+}
 function drawPins() {
   const id = cur, m = MAPS[id]; for (const x of pins) layer.removeLayer(x.k); pins = [];
   for (const p of P) {
@@ -141,7 +166,7 @@ function drawPins() {
     const font = (RANK[p.t] < 2 ? '700 16px' : '600 13.5px') + ' "IBM Plex Sans Thai", sans-serif';
     pins.push({ p, k, from, font, w: width(p.n, font) });
   }
-  pins.sort((a, b) => RANK[a.p.t] - RANK[b.p.t]);
+  pins.sort((a, b) => RANK[a.p.t] - RANK[b.p.t]); drawBases();
 }
 map.on('moveend zoomend', () => { if (cur) { drawTiles(); tidy(); } });
 
@@ -163,7 +188,7 @@ function show(p, still, say) {
     ${c ? '' : '<p class="none">ที่นี่ยังไม่มีตำแหน่งบนแผนที่</p>'}
     <div class="act">${p.id ? `<a class="btn main" href="${notion(p.id)}" target="_blank" rel="noopener">อ่านใน Notion</a>` : ''}
     ${p[MAPS[alt].key] && c ? `<button data-alt="${alt}">ดูบนแผนที่ ${alt === 'world' ? 'Telluria' : 'The Thundermere Reach'}</button>` : ''}
-    ${c ? '<button data-from>วัดระยะจากที่นี่</button>' : ''}${copy}</div>${me?.dm ? `<section class="dm" id="dm"><p class="say" role="status">${esc(say || '')}</p><p class="none">กำลังโหลดโน้ตของ DM…</p></section>` : ''}`;
+    ${c ? '<button data-from>วัดระยะจากที่นี่</button>' : ''}${copy}</div><div id="homes">${basePart(p)}</div>${me?.dm ? `<section class="dm" id="dm"><p class="say" role="status">${esc(say || '')}</p><p class="none">กำลังโหลดโน้ตของ DM…</p></section>` : ''}`;
   $('body').querySelector('.pic')?.addEventListener('error', e => e.target.remove());
   if (me?.dm) dmBox(p);
   if (still) return tidy(); $('body').scrollTop = 0;
@@ -180,7 +205,7 @@ function region(k) {
   const fact = (a, b) => b ? `<dt>${a}</dt><dd>${esc(b)}</dd>` : '';
   $('body').innerHTML = `<button class="back" data-back>← รายชื่อ</button><h2>${esc(r.n)}</h2>${r.th ? `<p class="th">${esc(r.th)}</p>` : ''}<p class="meta">ทวีป ${esc(r.c)}</p>
     <dl>${fact('การปกครอง', r.gov)}${fact('ผู้นำ', r.lead)}${fact('เมืองหลวง', r.cap)}${fact('เศรษฐกิจ', r.eco)}${fact('รถไฟจาก Automarath', r.rail)}</dl>
-    <div class="act"><a class="btn main" href="${notion(r.id)}" target="_blank" rel="noopener">อ่านใน Notion</a></div><h3>เมืองและสถานที่ (${ps.length})</h3><ul class="rows">${ps.map(row).join('')}</ul>`;
+    <div class="act"><a class="btn main" href="${notion(r.id)}" target="_blank" rel="noopener">อ่านใน Notion</a><button data-copy="${slugReg(k)}">คัดลอกลิงก์</button></div><h3>เมืองและสถานที่ (${ps.length})</h3><ul class="rows">${ps.map(row).join('')}</ul>`;
   $('body').scrollTop = 0;
   const key = ps.some(p => p[MAPS[cur].key]) ? MAPS[cur].key : 'w'; if (MAPS[cur].key !== key) open('world', true);
   const at = ps.filter(p => p[key]).map(p => ll(...p[key])); if (at.length) map.fitBounds(L.latLngBounds(at).pad(.2), { ...pad(), maxZoom: 4, animate: !calm });
@@ -208,7 +233,7 @@ function list() {
 
 /* ---------- วัดระยะ: วางจุดต่อกันได้เรื่อย ๆ ลากจุดเพื่อปรับ ลากวงเล็กกลางเส้นเพื่อเพิ่มจุดเลี้ยว ---------- */
 let measuring = false, pts = [], line = null, mark2 = L.layerGroup().addTo(map);
-function hint(h, acts) { $('hint-t').innerHTML = h; $('hint-a').hidden = !acts; $('hint').hidden = !h; }
+function hint(h, acts) { $('hint-t').innerHTML = h; $('hint-a').hidden = !acts; $('m-link').hidden = pts.length < 2; $('hint').hidden = !h; }
 function startMeasure() { measuring = true; pts = []; if (!wide()) $('side').classList.remove('open'); map.doubleClickZoom.disable(); $('t-measure').setAttribute('aria-pressed', true); path(); }
 function stopMeasure() { measuring = false; pts = []; map.doubleClickZoom.enable(); mark2.clearLayers(); $('t-measure').setAttribute('aria-pressed', false); hint(''); }
 function point(at, n) {
@@ -243,8 +268,22 @@ function grip(at, i, mid) {
   k.on('dragend', path);
   k.on('click', () => { if (!mid) point(at, pts[i].n); });
 }
+/* ลิงก์ของเส้นทาง: #way/<แผนที่>/<จุด>/<จุด>… จุดเป็นชื่อหมุด หรือ x,y บนภาพ 1600×900 */
+const wayLink = () => ['way', cur, ...pts.map(({ at, n }) => { const p = n && P.find(q => q.n === n && q[MAPS[cur].key]); return p ? p.s : `${+at.lng.toFixed(1)},${+(-at.lat).toFixed(1)}`; })].join('/');
+let missed = false; // ลิงก์มีหมุดที่สำเนาในเว็บยังไม่รู้จัก รอข้อมูลสดแล้วเปิดใหม่
+function way(h) {
+  const [, id, ...q] = h.split('/'), m = Object.hasOwn(MAPS, id) && MAPS[id];
+  const L2 = m ? q.slice(0, 60).map(t => { const c = /^(\d{1,4}(?:\.\d)?),(\d{1,3}(?:\.\d)?)$/.exec(t), p = !c && bySlug.get(t); return c ? { at: ll(Math.min(1600, +c[1]), Math.min(900, +c[2])) } : p && p[m.key] ? { at: ll(...p[m.key]), n: p.n } : null; }).filter(Boolean) : [];
+  missed = !!m && L2.length < Math.min(q.length, 60); mark(null); open(m ? id : 'world', true); list();
+  if (L2.length < 2) return tidy();
+  startMeasure(); pts = L2; map.fitBounds(L.latLngBounds(pts.map(p => p.at)).pad(.25), { ...pad(), ...(wide() ? {} : { paddingTopLeft: [10, Math.min(330, innerHeight * .45)] }), animate: false }); path(); tidy(); // จอเล็ก: เว้นที่ให้กล่องผลวัด
+}
 function undo() { pts.pop(); path(); }
 $('m-undo').addEventListener('click', undo);
+$('m-link').addEventListener('click', async e => {
+  const b = e.currentTarget; let t = 'คัดลอกแล้ว'; try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#' + wayLink()); } catch { t = 'คัดลอกไม่ได้'; }
+  b.textContent = t; setTimeout(() => { b.textContent = 'คัดลอกลิงก์เส้นทาง'; }, 1600);
+});
 $('m-clear').addEventListener('click', () => { pts = []; path(); });
 map.on('zoomend', () => { if (measuring) path(); });
 map.on('click', e => { if (F) place(e.latlng); else if (measuring) point(e.latlng); else if (!wide()) $('side').classList.remove('open'); });
@@ -258,13 +297,14 @@ $('kinds').addEventListener('click', e => {
 $('q').addEventListener('input', () => { $('side').classList.add('open'); mark(null); list(); tidy(); });
 $('q').addEventListener('focus', () => $('side').classList.add('open'));
 $('t-home').addEventListener('click', () => map.fitBounds(L.latLngBounds(ll(0, 900), ll(1600, 0)), { ...pad(), animate: !calm }));
+$('t-base').addEventListener('click', () => { showBases = !showBases; store.set('atlas-bases', showBases ? '1' : '0'); drawBases(); });
 $('t-measure').addEventListener('click', () => F ? 0 : measuring ? stopMeasure() : startMeasure());
 document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b && F) { open(b.dataset.map, true); drawEdit(); } else if (b) { $('q').value = ''; go(b.dataset.map); } });
 $('body').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.do) return DO[d.do]?.(b);
   if (d.go) location.hash === '#' + d.go ? show(bySlug.get(d.go)) : go(d.go);
-  else if (d.reg) region(d.reg);
+  else if (d.reg) { const h = slugReg(d.reg); location.hash === '#' + h ? region(d.reg) : go(h); }
   else if ('back' in d) { mark(null); history.replaceState(null, '', '#' + cur); list(); tidy(); }
   else if (d.alt) { const p = on; open(d.alt, true); show(p); }
   else if ('from' in d) { const p = on; startMeasure(); point(ll(...p[MAPS[cur].key]), p.n); if (!wide()) $('side').classList.remove('open'); }
@@ -276,6 +316,8 @@ function route() {
   if (F && !closeForm()) return;
   const h = location.hash.slice(1), p = bySlug.get(h);
   if (p) { open(cur || (p.w ? 'world' : 'reach'), true); show(p); }
+  else if (regSlug.has(h)) { open(cur || 'world', true); region(regSlug.get(h)); }
+  else if (h.startsWith('way/')) way(h);
   else { mark(null); const id = h === 'reach' ? 'reach' : 'world'; if (cur === id) { list(); tidy(); } else open(id); }
 }
 /* ---------- DM: ล็อกอิน เพิ่ม และแก้สถานที่ ---------- */
@@ -298,7 +340,7 @@ function login() {
 function takeLogin() { // Discord พากลับมาพร้อม #token=…&n=…
   const q = new URLSearchParams(location.hash.slice(1)), token = q.get('token'), err = q.get('err'); if (!token && !err) return;
   const n = ses.get('atlas_n'), back = ses.get('atlas_back') || ''; ses.set('atlas_n', null);
-  history.replaceState(null, '', location.pathname + (/^#[a-z0-9-]*$/.test(back) ? back : ''));
+  history.replaceState(null, '', location.pathname + (/^#[a-z0-9\/.,-]*$/.test(back) ? back : ''));
   if (token && n && q.get('n') === n) store.set('hd_token', token);
 }
 const dmRow = () => `<p class="dmrow">${me?.dm ? `เข้าสู่ระบบเป็น DM: ${esc(me.name)}` : me ? 'บัญชีนี้ไม่มี role Halcyon DM ถ้าเพิ่งได้ role <button class="link" data-do="login">เข้าสู่ระบบใหม่</button>' : 'สำหรับ DM: <button class="link" data-do="login">เข้าสู่ระบบเพื่อเพิ่มสถานที่</button>'}</p>`;
@@ -312,7 +354,7 @@ async function load() {
   let j; try { j = await call('/atlas'); } catch { return; } // โหลดสดไม่ได้ ใช้สำเนาในเว็บ
   const seen = view, was = on, y = $('body').scrollTop; refresh(j.list);
   const h = location.hash.slice(1);
-  if (!F && seen === 'list' && h && !MAPS[h] && bySlug.has(h)) return route(); // ลิงก์ตรงของที่เพิ่งเพิ่ม
+  if (!F && seen === 'list' && !on && (h && !MAPS[h] && bySlug.has(h) || h.startsWith('way/') && missed)) return route(); // ลิงก์ตรงของที่เพิ่งเพิ่ม
   if (seen === 'list') list(); else if (seen === 'place' && was) on ? show(on, true) : route();
   $('body').scrollTop = y;
 }
@@ -410,7 +452,7 @@ const DO = {
 $('t-add').addEventListener('click', () => { if (!F) { mark(null); form(null); } });
 
 addEventListener('hashchange', route);
-takeLogin(); route();
+takeLogin(); route(); loadBases();
 const loaded = load();
 if (store.get('hd_token')) call('/me').then(async j => {
   me = j.user; await loaded; if (F) return; $('t-add').hidden = !me?.dm;
